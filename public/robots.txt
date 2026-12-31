@@ -1,2 +1,13 @@
 User-agent: *
 Allow: /
+Disallow: /admin/
+Disallow: /dashboard
+Disallow: /settings/
+Disallow: /login
+Disallow: /register
+Disallow: /createpage
+Disallow: /post/edit/
+Disallow: /guides?search=
+Disallow: /search
+
+Sitemap: https://www.setudown.com/sitemap.xml

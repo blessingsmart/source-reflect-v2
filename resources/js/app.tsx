@@ -2,23 +2,22 @@ import '../css/app.css';
 
 import { createInertiaApp } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
-import { createRoot } from 'react-dom/client';
-import { initializeTheme } from './hooks/use-appearance';
+import { createRoot, hydrateRoot } from 'react-dom/client';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Setudown';
 
 createInertiaApp({
-    title: (title) => `${title} - ${appName}`,
+    // Pages pass complete titles; only add the brand when it is missing.
+    title: (title) => (!title ? appName : title.includes(appName) ? title : `${title} | ${appName}`),
     resolve: (name) => resolvePageComponent(`./pages/${name}.tsx`, import.meta.glob('./pages/**/*.tsx')),
     setup({ el, App, props }) {
-        const root = createRoot(el);
-
-        root.render(<App {...props} />);
+        if (el.hasChildNodes()) {
+            hydrateRoot(el, <App {...props} />);
+        } else {
+            createRoot(el).render(<App {...props} />);
+        }
     },
     progress: {
-        color: '#4B5563',
+        color: '#16A34A',
     },
 });
-
-// This will set light / dark mode on load...
-initializeTheme();

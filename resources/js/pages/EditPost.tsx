@@ -1,25 +1,23 @@
 import GuestLayout from '@/layouts/guest-layout';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { motion } from 'framer-motion';
-import React, { useState, useRef } from 'react';
 import {
     ArrowLeft,
     Bold,
+    Code,
+    Edit3,
+    Eye,
+    Image as ImageIcon,
     Italic,
-    Heading2,
-    Heading3,
+    Link as LinkIcon,
     List,
     ListOrdered,
     Quote,
-    Link as LinkIcon,
-    Code,
-    Eye,
-    Edit3,
-    Image as ImageIcon,
-    Trash2,
     Send,
+    Trash2,
     X,
 } from 'lucide-react';
+import React, { useRef, useState } from 'react';
 
 interface EditPostProps {
     post: {
@@ -55,9 +53,7 @@ export default function EditPost({ post: existingPost, hashtags: initialTags, al
     const [formatMode, setFormatMode] = useState<'html' | 'markdown'>('html');
     const [selectedTags, setSelectedTags] = useState<string[]>(initialTags || []);
     const [tagInput, setTagInput] = useState<string>('');
-    const [imagePreview, setImagePreview] = useState<string | null>(
-        existingPost.image_path ? `/storage/uploads/${existingPost.image_path}` : null
-    );
+    const [imagePreview, setImagePreview] = useState<string | null>(existingPost.image_path ? `/storage/uploads/${existingPost.image_path}` : null);
     const [imageSizeMB, setImageSizeMB] = useState<string | null>(null);
 
     const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -70,7 +66,10 @@ export default function EditPost({ post: existingPost, hashtags: initialTags, al
 
     // Add Tag
     const handleAddTag = (tagToAdd: string) => {
-        const cleaned = tagToAdd.trim().replace(/^#/, '').replace(/[^A-Za-z0-9_-]/g, '');
+        const cleaned = tagToAdd
+            .trim()
+            .replace(/^#/, '')
+            .replace(/[^A-Za-z0-9_-]/g, '');
         if (!cleaned) return;
         if (selectedTags.length >= 5) {
             alert('You can select up to 5 topics.');
@@ -219,11 +218,14 @@ export default function EditPost({ post: existingPost, hashtags: initialTags, al
             .replace(/^### (.*$)/gim, '<h3 class="font-serif text-2xl font-bold text-brand-ink mt-6 mb-3">$1</h3>')
             .replace(/^## (.*$)/gim, '<h2 class="font-serif text-3xl font-bold text-brand-ink mt-8 mb-4">$1</h2>')
             .replace(/^# (.*$)/gim, '<h1 class="font-serif text-4xl font-bold text-brand-ink mt-8 mb-4">$1</h1>')
-            .replace(/^\> (.*$)/gim, '<blockquote class="border-l-4 border-brand-green pl-4 italic text-brand-muted my-4">$1</blockquote>')
+            .replace(/^> (.*$)/gim, '<blockquote class="border-l-4 border-brand-green pl-4 italic text-brand-muted my-4">$1</blockquote>')
             .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
             .replace(/\*(.*?)\*/g, '<em>$1</em>')
             .replace(/`([^`]+)`/g, '<code class="rounded bg-brand-cream px-1.5 py-0.5 text-brand-green-deep font-mono text-sm">$1</code>')
-            .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="text-brand-green underline hover:text-brand-green-deep">$1</a>');
+            .replace(
+                /\[([^\]]+)\]\(([^)]+)\)/g,
+                '<a href="$2" target="_blank" rel="noopener noreferrer" class="text-brand-green underline hover:text-brand-green-deep">$1</a>',
+            );
 
         // If the content is plain text without HTML block tags, wrap newlines into paragraphs
         if (!/<(p|div|h[1-6]|ul|ol|table|blockquote|section|header|article|pre)/i.test(html)) {
@@ -253,11 +255,11 @@ export default function EditPost({ post: existingPost, hashtags: initialTags, al
         <GuestLayout>
             <Head title={`Edit "${existingPost.title}" – Setudown Blog`} />
 
-            <div className="bg-brand-cream/60 py-4 border-b border-brand-cream-light">
-                <div className="mx-auto max-w-4xl px-6 flex items-center justify-between">
+            <div className="bg-brand-cream/60 border-brand-cream-light border-b py-4">
+                <div className="mx-auto flex max-w-4xl items-center justify-between px-6">
                     <Link
                         href={route('single.post', existingPost.slug)}
-                        className="inline-flex items-center gap-2 text-sm font-medium text-brand-green-deep hover:text-brand-green transition-colors"
+                        className="text-brand-green-deep hover:text-brand-green inline-flex items-center gap-2 text-sm font-medium transition-colors"
                     >
                         <ArrowLeft size={16} />
                         <span>View Article</span>
@@ -265,25 +267,17 @@ export default function EditPost({ post: existingPost, hashtags: initialTags, al
                 </div>
             </div>
 
-            <main className="bg-brand-cream-light/30 py-10 min-h-screen">
+            <main className="bg-brand-cream-light/30 min-h-screen py-10">
                 <div className="mx-auto max-w-4xl px-6">
-                    <motion.div
-                        initial={{ opacity: 0, y: 15 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="mb-8"
-                    >
-                        <h1 className="font-serif text-3xl sm:text-4xl font-bold text-brand-ink">
-                            Edit Article
-                        </h1>
-                        <p className="mt-2 text-brand-muted">
-                            Update your article content (HTML or formatted text), cover image, and topics.
-                        </p>
+                    <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
+                        <h1 className="text-brand-ink font-serif text-3xl font-bold sm:text-4xl">Edit Article</h1>
+                        <p className="text-brand-muted mt-2">Update your article content (HTML or formatted text), cover image, and topics.</p>
                     </motion.div>
 
                     <form onSubmit={handleSubmit} className="space-y-8">
                         {/* Title Input */}
-                        <div className="rounded-3xl bg-white p-6 sm:p-8 border border-brand-cream-light shadow-sm">
-                            <label className="block text-sm font-bold text-brand-ink mb-2">
+                        <div className="border-brand-cream-light rounded-3xl border bg-white p-6 shadow-sm sm:p-8">
+                            <label className="text-brand-ink mb-2 block text-sm font-bold">
                                 Post Title <span className="text-red-500">*</span>
                             </label>
                             <input
@@ -291,34 +285,34 @@ export default function EditPost({ post: existingPost, hashtags: initialTags, al
                                 value={data.title}
                                 onChange={(e) => setData('title', e.target.value)}
                                 maxLength={150}
-                                className={`w-full rounded-2xl border bg-brand-cream-light/20 p-4 text-base sm:text-lg font-serif font-bold text-brand-ink focus:bg-white focus:outline-none focus:ring-2 ${
+                                className={`bg-brand-cream-light/20 text-brand-ink w-full rounded-2xl border p-4 font-serif text-base font-bold focus:bg-white focus:ring-2 focus:outline-none sm:text-lg ${
                                     errors.title
                                         ? 'border-red-400 focus:ring-red-400'
                                         : 'border-brand-cream-light focus:border-brand-green focus:ring-brand-green/20'
                                 }`}
                             />
-                            <div className="mt-2 flex items-center justify-between text-xs text-brand-muted">
-                                <span>{errors.title ? <span className="text-red-500 font-medium">{errors.title}</span> : 'Between 6 and 150 characters.'}</span>
+                            <div className="text-brand-muted mt-2 flex items-center justify-between text-xs">
+                                <span>
+                                    {errors.title ? (
+                                        <span className="font-medium text-red-500">{errors.title}</span>
+                                    ) : (
+                                        'Between 6 and 150 characters.'
+                                    )}
+                                </span>
                                 <span>{data.title.length} / 150</span>
                             </div>
                         </div>
 
                         {/* Optional Featured Image Box */}
-                        <div className="rounded-3xl bg-white p-6 sm:p-8 border border-brand-cream-light shadow-sm">
-                            <label className="block text-sm font-bold text-brand-ink mb-1">
-                                Featured Cover Image <span className="text-xs font-normal text-brand-muted">(Optional)</span>
+                        <div className="border-brand-cream-light rounded-3xl border bg-white p-6 shadow-sm sm:p-8">
+                            <label className="text-brand-ink mb-1 block text-sm font-bold">
+                                Featured Cover Image <span className="text-brand-muted text-xs font-normal">(Optional)</span>
                             </label>
-                            <p className="text-xs text-brand-muted mb-4">
-                                Recommended 1200x600px. JPG, PNG or WebP under 5MB.
-                            </p>
+                            <p className="text-brand-muted mb-4 text-xs">Recommended 1200x600px. JPG, PNG or WebP under 5MB.</p>
 
                             {imagePreview ? (
-                                <div className="relative overflow-hidden rounded-2xl border border-brand-cream-light bg-brand-cream">
-                                    <img
-                                        src={imagePreview}
-                                        alt="Cover preview"
-                                        className="h-64 w-full object-cover"
-                                    />
+                                <div className="border-brand-cream-light bg-brand-cream relative overflow-hidden rounded-2xl border">
+                                    <img src={imagePreview} alt="Cover preview" className="h-64 w-full object-cover" />
                                     <div className="absolute top-3 right-3 flex items-center gap-2">
                                         {imageSizeMB && (
                                             <span className="rounded-full bg-black/60 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
@@ -328,7 +322,7 @@ export default function EditPost({ post: existingPost, hashtags: initialTags, al
                                         <button
                                             type="button"
                                             onClick={handleRemoveImage}
-                                            className="inline-flex items-center gap-1 rounded-full bg-red-600 px-3 py-1 text-xs font-semibold text-white shadow hover:bg-red-700 transition"
+                                            className="inline-flex items-center gap-1 rounded-full bg-red-600 px-3 py-1 text-xs font-semibold text-white shadow transition hover:bg-red-700"
                                         >
                                             <Trash2 size={13} />
                                             Change Image
@@ -336,14 +330,12 @@ export default function EditPost({ post: existingPost, hashtags: initialTags, al
                                     </div>
                                 </div>
                             ) : (
-                                <label className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-brand-cream-light bg-brand-cream-light/20 p-8 cursor-pointer hover:border-brand-green hover:bg-brand-cream/30 transition text-center">
-                                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-green/10 text-brand-green-deep mb-3">
+                                <label className="border-brand-cream-light bg-brand-cream-light/20 hover:border-brand-green hover:bg-brand-cream/30 flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-8 text-center transition">
+                                    <div className="bg-brand-green/10 text-brand-green-deep mb-3 flex h-12 w-12 items-center justify-center rounded-full">
                                         <ImageIcon size={24} />
                                     </div>
-                                    <span className="text-sm font-semibold text-brand-ink">
-                                        Click to upload new cover photo
-                                    </span>
-                                    <span className="text-xs text-brand-muted mt-1">or drag and drop your image file</span>
+                                    <span className="text-brand-ink text-sm font-semibold">Click to upload new cover photo</span>
+                                    <span className="text-brand-muted mt-1 text-xs">or drag and drop your image file</span>
                                     <input
                                         type="file"
                                         accept="image/jpeg,image/png,image/jpg,image/webp"
@@ -356,27 +348,25 @@ export default function EditPost({ post: existingPost, hashtags: initialTags, al
                         </div>
 
                         {/* Article Content & Rich Editor */}
-                        <div className="rounded-3xl bg-white p-6 sm:p-8 border border-brand-cream-light shadow-sm">
-                            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-brand-cream-light pb-4 mb-4">
+                        <div className="border-brand-cream-light rounded-3xl border bg-white p-6 shadow-sm sm:p-8">
+                            <div className="border-brand-cream-light mb-4 flex flex-wrap items-center justify-between gap-4 border-b pb-4">
                                 <div className="flex items-center gap-3">
-                                    <label className="text-sm font-bold text-brand-ink">
+                                    <label className="text-brand-ink text-sm font-bold">
                                         Article Content (HTML / Text) <span className="text-red-500">*</span>
                                     </label>
-                                    <span className="rounded-full bg-brand-green/10 px-2.5 py-0.5 text-[11px] font-semibold text-brand-green-deep">
+                                    <span className="bg-brand-green/10 text-brand-green-deep rounded-full px-2.5 py-0.5 text-[11px] font-semibold">
                                         HTML Supported
                                     </span>
                                 </div>
 
                                 <div className="flex items-center gap-3">
                                     {/* Format syntax mode toggle */}
-                                    <div className="flex rounded-lg bg-brand-cream p-0.5 text-[11px] font-semibold text-brand-muted">
+                                    <div className="bg-brand-cream text-brand-muted flex rounded-lg p-0.5 text-[11px] font-semibold">
                                         <button
                                             type="button"
                                             onClick={() => setFormatMode('html')}
-                                            className={`px-2.5 py-1 rounded-md transition ${
-                                                formatMode === 'html'
-                                                    ? 'bg-white text-brand-green-deep shadow-xs'
-                                                    : 'hover:text-brand-ink'
+                                            className={`rounded-md px-2.5 py-1 transition ${
+                                                formatMode === 'html' ? 'text-brand-green-deep bg-white shadow-xs' : 'hover:text-brand-ink'
                                             }`}
                                         >
                                             HTML Tags
@@ -384,10 +374,8 @@ export default function EditPost({ post: existingPost, hashtags: initialTags, al
                                         <button
                                             type="button"
                                             onClick={() => setFormatMode('markdown')}
-                                            className={`px-2.5 py-1 rounded-md transition ${
-                                                formatMode === 'markdown'
-                                                    ? 'bg-white text-brand-green-deep shadow-xs'
-                                                    : 'hover:text-brand-ink'
+                                            className={`rounded-md px-2.5 py-1 transition ${
+                                                formatMode === 'markdown' ? 'text-brand-green-deep bg-white shadow-xs' : 'hover:text-brand-ink'
                                             }`}
                                         >
                                             Markdown
@@ -395,13 +383,13 @@ export default function EditPost({ post: existingPost, hashtags: initialTags, al
                                     </div>
 
                                     {/* Tab Toggle */}
-                                    <div className="flex rounded-xl bg-brand-cream-light p-1 text-xs font-semibold">
+                                    <div className="bg-brand-cream-light flex rounded-xl p-1 text-xs font-semibold">
                                         <button
                                             type="button"
                                             onClick={() => setActiveTab('write')}
                                             className={`flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 transition ${
                                                 activeTab === 'write'
-                                                    ? 'bg-white text-brand-green-deep shadow-sm'
+                                                    ? 'text-brand-green-deep bg-white shadow-sm'
                                                     : 'text-brand-muted hover:text-brand-ink'
                                             }`}
                                         >
@@ -413,7 +401,7 @@ export default function EditPost({ post: existingPost, hashtags: initialTags, al
                                             onClick={() => setActiveTab('preview')}
                                             className={`flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 transition ${
                                                 activeTab === 'preview'
-                                                    ? 'bg-white text-brand-green-deep shadow-sm'
+                                                    ? 'text-brand-green-deep bg-white shadow-sm'
                                                     : 'text-brand-muted hover:text-brand-ink'
                                             }`}
                                         >
@@ -427,12 +415,12 @@ export default function EditPost({ post: existingPost, hashtags: initialTags, al
                             {activeTab === 'write' ? (
                                 <div>
                                     {/* Formatting Toolbar */}
-                                    <div className="mb-3 flex flex-wrap items-center gap-1.5 rounded-2xl bg-brand-cream-light/60 p-2 border border-brand-cream-light text-xs">
+                                    <div className="bg-brand-cream-light/60 border-brand-cream-light mb-3 flex flex-wrap items-center gap-1.5 rounded-2xl border p-2 text-xs">
                                         <button
                                             type="button"
                                             onClick={() => handleFormat('bold')}
                                             title="Bold"
-                                            className="rounded-lg p-2 text-brand-ink hover:bg-white transition flex items-center gap-1"
+                                            className="text-brand-ink flex items-center gap-1 rounded-lg p-2 transition hover:bg-white"
                                         >
                                             <Bold size={15} />
                                         </button>
@@ -440,16 +428,16 @@ export default function EditPost({ post: existingPost, hashtags: initialTags, al
                                             type="button"
                                             onClick={() => handleFormat('italic')}
                                             title="Italic"
-                                            className="rounded-lg p-2 text-brand-ink hover:bg-white transition flex items-center gap-1"
+                                            className="text-brand-ink flex items-center gap-1 rounded-lg p-2 transition hover:bg-white"
                                         >
                                             <Italic size={15} />
                                         </button>
-                                        <div className="h-4 w-px bg-brand-cream mx-1" />
+                                        <div className="bg-brand-cream mx-1 h-4 w-px" />
                                         <button
                                             type="button"
                                             onClick={() => handleFormat('h2')}
                                             title="Heading 2"
-                                            className="rounded-lg px-2 py-1.5 text-brand-ink hover:bg-white transition font-bold"
+                                            className="text-brand-ink rounded-lg px-2 py-1.5 font-bold transition hover:bg-white"
                                         >
                                             H2
                                         </button>
@@ -457,7 +445,7 @@ export default function EditPost({ post: existingPost, hashtags: initialTags, al
                                             type="button"
                                             onClick={() => handleFormat('h3')}
                                             title="Heading 3"
-                                            className="rounded-lg px-2 py-1.5 text-brand-ink hover:bg-white transition font-bold"
+                                            className="text-brand-ink rounded-lg px-2 py-1.5 font-bold transition hover:bg-white"
                                         >
                                             H3
                                         </button>
@@ -465,16 +453,16 @@ export default function EditPost({ post: existingPost, hashtags: initialTags, al
                                             type="button"
                                             onClick={() => handleFormat('p')}
                                             title="Paragraph"
-                                            className="rounded-lg px-2 py-1.5 text-brand-ink hover:bg-white transition font-semibold"
+                                            className="text-brand-ink rounded-lg px-2 py-1.5 font-semibold transition hover:bg-white"
                                         >
                                             &lt;p&gt;
                                         </button>
-                                        <div className="h-4 w-px bg-brand-cream mx-1" />
+                                        <div className="bg-brand-cream mx-1 h-4 w-px" />
                                         <button
                                             type="button"
                                             onClick={() => handleFormat('ul')}
                                             title="Bullet List"
-                                            className="rounded-lg p-2 text-brand-ink hover:bg-white transition"
+                                            className="text-brand-ink rounded-lg p-2 transition hover:bg-white"
                                         >
                                             <List size={15} />
                                         </button>
@@ -482,7 +470,7 @@ export default function EditPost({ post: existingPost, hashtags: initialTags, al
                                             type="button"
                                             onClick={() => handleFormat('ol')}
                                             title="Numbered List"
-                                            className="rounded-lg p-2 text-brand-ink hover:bg-white transition"
+                                            className="text-brand-ink rounded-lg p-2 transition hover:bg-white"
                                         >
                                             <ListOrdered size={15} />
                                         </button>
@@ -490,7 +478,7 @@ export default function EditPost({ post: existingPost, hashtags: initialTags, al
                                             type="button"
                                             onClick={() => handleFormat('quote')}
                                             title="Blockquote"
-                                            className="rounded-lg p-2 text-brand-ink hover:bg-white transition"
+                                            className="text-brand-ink rounded-lg p-2 transition hover:bg-white"
                                         >
                                             <Quote size={15} />
                                         </button>
@@ -498,7 +486,7 @@ export default function EditPost({ post: existingPost, hashtags: initialTags, al
                                             type="button"
                                             onClick={() => handleFormat('link')}
                                             title="Link"
-                                            className="rounded-lg p-2 text-brand-ink hover:bg-white transition"
+                                            className="text-brand-ink rounded-lg p-2 transition hover:bg-white"
                                         >
                                             <LinkIcon size={15} />
                                         </button>
@@ -506,7 +494,7 @@ export default function EditPost({ post: existingPost, hashtags: initialTags, al
                                             type="button"
                                             onClick={() => handleFormat('code')}
                                             title="Code"
-                                            className="rounded-lg p-2 text-brand-ink hover:bg-white transition"
+                                            className="text-brand-ink rounded-lg p-2 transition hover:bg-white"
                                         >
                                             <Code size={15} />
                                         </button>
@@ -514,7 +502,7 @@ export default function EditPost({ post: existingPost, hashtags: initialTags, al
                                             type="button"
                                             onClick={() => handleFormat('hr')}
                                             title="Divider Line"
-                                            className="rounded-lg px-2 py-1 text-brand-muted hover:bg-white transition text-[11px]"
+                                            className="text-brand-muted rounded-lg px-2 py-1 text-[11px] transition hover:bg-white"
                                         >
                                             &lt;hr/&gt;
                                         </button>
@@ -525,7 +513,7 @@ export default function EditPost({ post: existingPost, hashtags: initialTags, al
                                         value={data.description}
                                         onChange={(e) => setData('description', e.target.value)}
                                         rows={14}
-                                        className={`w-full rounded-2xl border bg-brand-cream-light/10 p-4 text-sm sm:text-base font-mono leading-relaxed text-brand-text focus:bg-white focus:outline-none focus:ring-2 ${
+                                        className={`bg-brand-cream-light/10 text-brand-text w-full rounded-2xl border p-4 font-mono text-sm leading-relaxed focus:bg-white focus:ring-2 focus:outline-none sm:text-base ${
                                             errors.description
                                                 ? 'border-red-400 focus:ring-red-400'
                                                 : 'border-brand-cream-light focus:border-brand-green focus:ring-brand-green/20'
@@ -534,16 +522,12 @@ export default function EditPost({ post: existingPost, hashtags: initialTags, al
                                 </div>
                             ) : (
                                 <div
-                                    className="min-h-[350px] rounded-2xl border border-brand-cream-light bg-brand-cream-light/10 p-6"
+                                    className="border-brand-cream-light bg-brand-cream-light/10 min-h-[350px] rounded-2xl border p-6"
                                     dangerouslySetInnerHTML={{ __html: renderPreview(data.description) }}
                                 />
                             )}
-                            <div className="mt-3 flex flex-wrap items-center justify-between text-xs text-brand-muted">
-                                <div>
-                                    {errors.description && (
-                                        <span className="text-red-500 font-medium">{errors.description}</span>
-                                    )}
-                                </div>
+                            <div className="text-brand-muted mt-3 flex flex-wrap items-center justify-between text-xs">
+                                <div>{errors.description && <span className="font-medium text-red-500">{errors.description}</span>}</div>
                                 <div className="flex items-center gap-4">
                                     <span>{wordsCount} words</span>
                                     <span>•</span>
@@ -553,13 +537,13 @@ export default function EditPost({ post: existingPost, hashtags: initialTags, al
                         </div>
 
                         {/* Topics & Hashtags */}
-                        <div className="rounded-3xl bg-white p-6 sm:p-8 border border-brand-cream-light shadow-sm">
-                            <label className="block text-sm font-bold text-brand-ink mb-1">
-                                Topics &amp; Hashtags <span className="text-xs font-normal text-brand-muted">(Up to 5)</span>
+                        <div className="border-brand-cream-light rounded-3xl border bg-white p-6 shadow-sm sm:p-8">
+                            <label className="text-brand-ink mb-1 block text-sm font-bold">
+                                Topics &amp; Hashtags <span className="text-brand-muted text-xs font-normal">(Up to 5)</span>
                             </label>
 
                             {/* Tag Input */}
-                            <div className="flex gap-2 mb-4">
+                            <div className="mb-4 flex gap-2">
                                 <input
                                     type="text"
                                     value={tagInput}
@@ -571,12 +555,12 @@ export default function EditPost({ post: existingPost, hashtags: initialTags, al
                                         }
                                     }}
                                     placeholder="Type a topic and press Enter"
-                                    className="flex-grow rounded-2xl border border-brand-cream-light bg-brand-cream-light/20 p-3 text-sm text-brand-ink focus:bg-white focus:border-brand-green focus:outline-none"
+                                    className="border-brand-cream-light bg-brand-cream-light/20 text-brand-ink focus:border-brand-green flex-grow rounded-2xl border p-3 text-sm focus:bg-white focus:outline-none"
                                 />
                                 <button
                                     type="button"
                                     onClick={() => handleAddTag(tagInput)}
-                                    className="rounded-2xl bg-brand-green/10 px-5 text-sm font-semibold text-brand-green-deep border border-brand-green/20 hover:bg-brand-green hover:text-white transition"
+                                    className="bg-brand-green/10 text-brand-green-deep border-brand-green/20 hover:bg-brand-green rounded-2xl border px-5 text-sm font-semibold transition hover:text-white"
                                 >
                                     Add
                                 </button>
@@ -584,18 +568,14 @@ export default function EditPost({ post: existingPost, hashtags: initialTags, al
 
                             {/* Selected Tags Display */}
                             {selectedTags.length > 0 && (
-                                <div className="flex flex-wrap gap-2 mb-4 p-3 rounded-2xl bg-brand-cream-light/40 border border-brand-cream-light">
+                                <div className="bg-brand-cream-light/40 border-brand-cream-light mb-4 flex flex-wrap gap-2 rounded-2xl border p-3">
                                     {selectedTags.map((tag, idx) => (
                                         <span
                                             key={idx}
-                                            className="inline-flex items-center gap-1.5 rounded-full bg-brand-green px-3.5 py-1 text-xs font-semibold text-white shadow-sm"
+                                            className="bg-brand-green inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold text-white shadow-sm"
                                         >
                                             #{tag}
-                                            <button
-                                                type="button"
-                                                onClick={() => handleRemoveTag(idx)}
-                                                className="hover:text-red-200"
-                                            >
+                                            <button type="button" onClick={() => handleRemoveTag(idx)} className="hover:text-red-200">
                                                 <X size={13} />
                                             </button>
                                         </span>
@@ -606,9 +586,7 @@ export default function EditPost({ post: existingPost, hashtags: initialTags, al
                             {/* Existing Tags Chips */}
                             {allhashtags && allhashtags.length > 0 && (
                                 <div>
-                                    <span className="text-xs font-medium text-brand-muted block mb-2">
-                                        Popular topics:
-                                    </span>
+                                    <span className="text-brand-muted mb-2 block text-xs font-medium">Popular topics:</span>
                                     <div className="flex flex-wrap gap-2">
                                         {allhashtags.slice(0, 12).map((tag, idx) => (
                                             <button
@@ -618,8 +596,8 @@ export default function EditPost({ post: existingPost, hashtags: initialTags, al
                                                 disabled={selectedTags.includes(tag)}
                                                 className={`rounded-full px-3 py-1 text-xs font-medium transition ${
                                                     selectedTags.includes(tag)
-                                                        ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                                                        : 'bg-brand-cream text-brand-ink hover:bg-brand-green/10 hover:text-brand-green-deep border border-brand-cream-light'
+                                                        ? 'cursor-not-allowed bg-gray-100 text-gray-400'
+                                                        : 'bg-brand-cream text-brand-ink hover:bg-brand-green/10 hover:text-brand-green-deep border-brand-cream-light border'
                                                 }`}
                                             >
                                                 #{tag}
@@ -632,21 +610,17 @@ export default function EditPost({ post: existingPost, hashtags: initialTags, al
                         </div>
 
                         {/* Settings & Comments Toggle */}
-                        <div className="rounded-3xl bg-white p-6 sm:p-8 border border-brand-cream-light shadow-sm">
-                            <label className="flex items-center gap-3 cursor-pointer">
+                        <div className="border-brand-cream-light rounded-3xl border bg-white p-6 shadow-sm sm:p-8">
+                            <label className="flex cursor-pointer items-center gap-3">
                                 <input
                                     type="checkbox"
                                     checked={data.allow_comments}
                                     onChange={(e) => setData('allow_comments', e.target.checked)}
-                                    className="h-5 w-5 rounded-md border-brand-cream-light text-brand-green focus:ring-brand-green"
+                                    className="border-brand-cream-light text-brand-green focus:ring-brand-green h-5 w-5 rounded-md"
                                 />
                                 <div>
-                                    <span className="text-sm font-bold text-brand-ink block">
-                                        Enable Reader Discussion
-                                    </span>
-                                    <span className="text-xs text-brand-muted">
-                                        Allow other members to comment and ask questions on this post.
-                                    </span>
+                                    <span className="text-brand-ink block text-sm font-bold">Enable Reader Discussion</span>
+                                    <span className="text-brand-muted text-xs">Allow other members to comment and ask questions on this post.</span>
                                 </div>
                             </label>
                         </div>
@@ -655,7 +629,7 @@ export default function EditPost({ post: existingPost, hashtags: initialTags, al
                         <div className="flex items-center justify-between pt-4">
                             <Link
                                 href={route('single.post', existingPost.slug)}
-                                className="rounded-xl border border-brand-cream-light bg-white px-6 py-3 text-sm font-semibold text-brand-muted hover:text-brand-ink hover:bg-brand-cream transition"
+                                className="border-brand-cream-light text-brand-muted hover:text-brand-ink hover:bg-brand-cream rounded-xl border bg-white px-6 py-3 text-sm font-semibold transition"
                             >
                                 Cancel
                             </Link>
@@ -663,7 +637,7 @@ export default function EditPost({ post: existingPost, hashtags: initialTags, al
                             <button
                                 type="submit"
                                 disabled={processing}
-                                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-brand-gold-bright to-brand-gold px-8 py-3.5 text-base font-bold text-brand-ink shadow-lg shadow-brand-gold/20 hover:scale-105 transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="from-brand-gold-bright to-brand-gold text-brand-ink shadow-brand-gold/20 inline-flex items-center gap-2 rounded-full bg-gradient-to-r px-8 py-3.5 text-base font-bold shadow-lg transition duration-300 hover:scale-105 disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 <Send size={18} />
                                 <span>{processing ? 'Saving Changes...' : 'Save Changes'}</span>

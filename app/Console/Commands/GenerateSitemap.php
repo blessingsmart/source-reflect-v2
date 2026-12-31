@@ -2,42 +2,58 @@
 
 namespace App\Console\Commands;
 
+use App\Models\Post;
 use Illuminate\Console\Command;
 use Spatie\Sitemap\Sitemap;
 use Spatie\Sitemap\Tags\Url;
-use App\Models\Post;
 
 class GenerateSitemap extends Command
 {
     protected $signature = 'generate:sitemap';
 
-    protected $description = 'Generate website sitemap';
+    protected $description = 'Generate public/sitemap.xml with every public page and published guide';
 
-    public function handle()
+    /** Public, indexable pages: path => [changefreq, priority]. */
+    public const PAGES = [
+        '/' => ['weekly', 1.0],
+        '/packages' => ['monthly', 0.9],
+        '/moving-to-lagos' => ['monthly', 0.9],
+        '/lagos-landing' => ['monthly', 0.8],
+        '/home-search-lagos' => ['monthly', 0.8],
+        '/settle-in-lagos' => ['monthly', 0.8],
+        '/moving-within-nigeria' => ['monthly', 0.7],
+        '/for-employers' => ['monthly', 0.6],
+        '/moving-abroad' => ['yearly', 0.3],
+        '/about' => ['monthly', 0.6],
+        '/contact' => ['monthly', 0.7],
+        '/faq' => ['monthly', 0.6],
+        '/guides' => ['weekly', 0.8],
+        '/lagos-landing-checklist' => ['monthly', 0.6],
+        '/privacy' => ['yearly', 0.2],
+        '/terms' => ['yearly', 0.2],
+    ];
+
+    public function handle(): int
     {
-        $sitemap = Sitemap::create()
+        $sitemap = Sitemap::create();
 
-            // Static Pages
-            ->add(Url::create('/'))
-            ->add(Url::create('/about'))
-            ->add(Url::create('/contact'))
-            ->add(Url::create('/services'))
-            ->add(Url::create('/blog'));
+        foreach (self::PAGES as $path => [$frequency, $priority]) {
+            $sitemap->add(Url::create($path)->setChangeFrequency($frequency)->setPriority($priority));
+        }
 
-
-        // Dynamic Blog Posts
-        $posts = Post::where('status', 'published')->get();
-
-        foreach ($posts as $post) {
+        Post::query()->where('status', 'published')->latest()->get()->each(function (Post $post) use ($sitemap) {
             $sitemap->add(
                 Url::create("/post/{$post->slug}")
                     ->setLastModificationDate($post->updated_at)
+                    ->setChangeFrequency('monthly')
+                    ->setPriority(0.7)
             );
-        }
-
+        });
 
         $sitemap->writeToFile(public_path('sitemap.xml'));
 
         $this->info('Sitemap generated successfully.');
+
+        return self::SUCCESS;
     }
 }
