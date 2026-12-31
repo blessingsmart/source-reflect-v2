@@ -32,7 +32,9 @@ export interface SiteFounder {
     name: string;
     role: string;
     photo: string;
+    portrait: string;
     linkedin: string;
+    credentials: string[];
 }
 
 export interface Site {
