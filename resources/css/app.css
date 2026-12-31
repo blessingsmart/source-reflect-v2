@@ -8,17 +8,26 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-    --color-brand-green: #16A34A;
-    --color-brand-green-deep: #0F7A38;
-    --color-brand-ink: #0B1712;
-    --color-brand-gold: #D9B24C;
-    --color-brand-gold-bright: #F1CB5A;
-    --color-brand-cream: #FBFAF5;
-    --color-brand-cream-light: #F4F1E8;
-    --color-brand-text: #1B2620;
-    --color-brand-muted: #5E6B63;
+    /* Setudown brand: emerald green from the wordmark, navy from the figure, warm cream paper */
+    --color-brand-green: #16a34a;
+    --color-brand-green-deep: #0f7a38;
+    --color-brand-forest: #0a3d22;
+    --color-brand-ink: #0b1712;
+    --color-brand-navy: #1f2a6e;
+    --color-brand-gold: #d9b24c;
+    --color-brand-gold-bright: #f1cb5a;
+    --color-brand-cream: #fbfaf5;
+    --color-brand-cream-light: #f4f1e8;
+    --color-brand-line: #e6e2d6;
+    --color-brand-text: #1b2620;
+    --color-brand-muted: #5e6b63;
+
     --font-sans:
         'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+
+    --shadow-card: 0 12px 30px -18px rgba(10, 40, 25, 0.28);
+    --shadow-lift: 0 24px 60px -28px rgba(10, 40, 25, 0.35);
 
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
@@ -26,38 +35,28 @@
 
     --color-background: var(--background);
     --color-foreground: var(--foreground);
-
     --color-card: var(--card);
     --color-card-foreground: var(--card-foreground);
-
     --color-popover: var(--popover);
     --color-popover-foreground: var(--popover-foreground);
-
     --color-primary: var(--primary);
     --color-primary-foreground: var(--primary-foreground);
-
     --color-secondary: var(--secondary);
     --color-secondary-foreground: var(--secondary-foreground);
-
     --color-muted: var(--muted);
     --color-muted-foreground: var(--muted-foreground);
-
     --color-accent: var(--accent);
     --color-accent-foreground: var(--accent-foreground);
-
     --color-destructive: var(--destructive);
     --color-destructive-foreground: var(--destructive-foreground);
-
     --color-border: var(--border);
     --color-input: var(--input);
     --color-ring: var(--ring);
-
     --color-chart-1: var(--chart-1);
     --color-chart-2: var(--chart-2);
     --color-chart-3: var(--chart-3);
     --color-chart-4: var(--chart-4);
     --color-chart-5: var(--chart-5);
-
     --color-sidebar: var(--sidebar);
     --color-sidebar-foreground: var(--sidebar-foreground);
     --color-sidebar-primary: var(--sidebar-primary);
@@ -68,14 +67,6 @@
     --color-sidebar-ring: var(--sidebar-ring);
 }
 
-/*
-  The default border color has changed to `currentColor` in Tailwind CSS v4,
-  so we've added these compatibility styles to make sure everything still
-  looks the same as it did with Tailwind CSS v3.
-
-  If we ever want to remove these styles, we need to add an explicit border
-  color utility to any element that depends on these defaults.
-*/
 @layer base {
     *,
     ::after,
@@ -162,7 +153,167 @@
         @apply border-border;
     }
 
+    html {
+        scroll-behavior: smooth;
+        -webkit-text-size-adjust: 100%;
+    }
+
     body {
         @apply bg-background text-foreground;
+    }
+
+    /* Public site typography */
+    .site h1,
+    .site h2,
+    .site h3,
+    .site h4 {
+        @apply text-brand-ink font-serif tracking-tight;
+        text-wrap: balance;
+    }
+
+    .site p {
+        text-wrap: pretty;
+    }
+
+    .site :focus-visible {
+        outline: 3px solid var(--color-brand-gold);
+        outline-offset: 3px;
+        border-radius: 6px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html {
+            scroll-behavior: auto;
+        }
+        *,
+        ::before,
+        ::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+}
+
+@layer components {
+    .wrap {
+        @apply mx-auto w-full max-w-7xl px-5 sm:px-6 lg:px-8;
+    }
+
+    .eyebrow {
+        @apply text-brand-green-deep inline-block text-[11px] font-semibold tracking-[0.22em] uppercase;
+    }
+
+    .btn,
+    .btn-primary,
+    .btn-gold,
+    .btn-outline,
+    .btn-ghost-light,
+    .btn-whatsapp {
+        @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-[15px] font-semibold transition duration-200 select-none;
+        min-height: 48px;
+    }
+    .btn-primary {
+        @apply bg-brand-green hover:bg-brand-green-deep text-white shadow-[0_14px_26px_-12px_rgba(22,163,74,0.6)] hover:-translate-y-0.5;
+    }
+    .btn-gold {
+        @apply from-brand-gold-bright to-brand-gold text-brand-ink bg-gradient-to-br shadow-[0_14px_26px_-12px_rgba(217,178,76,0.6)] hover:-translate-y-0.5;
+    }
+    .btn-outline {
+        @apply border-brand-green/40 text-brand-green-deep hover:border-brand-green hover:bg-brand-green border hover:text-white;
+    }
+    .btn-ghost-light {
+        @apply hover:border-brand-gold-bright hover:text-brand-gold-bright border border-white/35 text-white;
+    }
+    .btn-whatsapp {
+        @apply text-brand-ink bg-[#25D366] hover:-translate-y-0.5 hover:bg-[#1ebe5b];
+    }
+
+    .card {
+        @apply border-brand-line shadow-card rounded-2xl border bg-white;
+    }
+
+    .field-label {
+        @apply text-brand-text mb-1.5 block text-sm font-medium;
+    }
+    .field-input {
+        @apply border-brand-line text-brand-ink placeholder:text-brand-muted/60 focus:border-brand-green focus:ring-brand-green/25 w-full rounded-xl border bg-white px-4 py-3 text-[15px] focus:ring-2 focus:outline-none;
+        min-height: 48px;
+    }
+    .field-error {
+        @apply mt-1.5 text-sm text-red-700;
+    }
+
+    /* Long-form article body (guides, policies) */
+    .prose-article {
+        @apply text-brand-text text-[17px] leading-[1.75];
+    }
+    .prose-article > * + * {
+        margin-top: 1.1em;
+    }
+    .prose-article h2 {
+        @apply mt-12 mb-4 text-2xl font-semibold md:text-3xl;
+    }
+    .prose-article h3 {
+        @apply mt-8 mb-3 text-xl font-semibold md:text-2xl;
+    }
+    .prose-article h4 {
+        @apply mt-6 mb-2 text-lg font-semibold;
+    }
+    .prose-article p {
+        @apply text-brand-text;
+    }
+    .prose-article a {
+        @apply text-brand-green-deep decoration-brand-green/40 hover:decoration-brand-green font-medium underline underline-offset-4;
+    }
+    .prose-article ul,
+    .prose-article ol {
+        @apply my-4 space-y-2 pl-6;
+    }
+    .prose-article ul {
+        list-style: disc;
+    }
+    .prose-article ol {
+        list-style: decimal;
+    }
+    .prose-article li::marker {
+        color: var(--color-brand-green-deep);
+    }
+    .prose-article blockquote {
+        @apply border-brand-gold bg-brand-cream-light text-brand-text my-6 rounded-r-xl border-l-4 px-5 py-4 italic;
+    }
+    .prose-article img {
+        @apply my-6 h-auto max-w-full rounded-2xl;
+    }
+    .prose-article table {
+        @apply my-6 w-full border-collapse overflow-hidden rounded-xl text-[15px];
+    }
+    .prose-article th,
+    .prose-article td {
+        @apply border-brand-line border px-3 py-2 text-left align-top;
+    }
+    .prose-article th {
+        @apply bg-brand-cream-light font-semibold;
+    }
+    .prose-article hr {
+        @apply border-brand-line my-10;
+    }
+    .prose-article .note {
+        @apply border-brand-gold/40 bg-brand-gold/10 my-6 rounded-xl border px-5 py-4 text-[15px] not-italic;
+    }
+    .prose-article .checklist li {
+        list-style: none;
+        position: relative;
+        padding-left: 0.25rem;
+    }
+    .prose-article .checklist li::before {
+        content: '';
+        position: absolute;
+        left: -1.4rem;
+        top: 0.45em;
+        width: 0.9rem;
+        height: 0.9rem;
+        border: 2px solid var(--color-brand-green);
+        border-radius: 0.25rem;
     }
 }

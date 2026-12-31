@@ -1,6 +1,5 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\{
     AdminController,
     NotificationsController,
@@ -12,58 +11,66 @@ use App\Http\Controllers\Admin\{
 use App\Http\Controllers\{
     CommentController,
     EditProfileController,
-    Hashtagcontroller,
-    HomeController,
+    EnquiryController,
+    GuidesController,
     NotificationController,
     PostController,
     PostReportController,
     ProfileController,
     PublicController,
+    SiteController,
     TinyMCEController,
     UserSettingController
 };
+use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-// Public Routes
-Route::get('/', function () {
-    return Inertia::render('welcome');
-})->name('home');
+/*
+|--------------------------------------------------------------------------
+| Public pages
+|--------------------------------------------------------------------------
+*/
+Route::get('/', [SiteController::class, 'home'])->name('home');
+Route::get('/packages', [SiteController::class, 'packages'])->name('packages');
+Route::get('/moving-to-lagos', [SiteController::class, 'movingToLagos'])->name('moving-to-lagos');
+Route::get('/lagos-landing', [SiteController::class, 'lagosLanding'])->name('lagos-landing');
+Route::get('/home-search-lagos', [SiteController::class, 'homeFinder'])->name('home-finder');
+Route::get('/settle-in-lagos', [SiteController::class, 'settleIn'])->name('settle-in');
+Route::get('/moving-within-nigeria', [SiteController::class, 'movingWithinNigeria'])->name('moving-within-nigeria');
+Route::get('/for-employers', [SiteController::class, 'forEmployers'])->name('for-employers');
+Route::get('/moving-abroad', [SiteController::class, 'movingAbroad'])->name('moving-abroad');
+Route::get('/about', [SiteController::class, 'about'])->name('About-Us');
+Route::get('/contact', [SiteController::class, 'contact'])->name('Contact-Us');
+Route::get('/faq', [SiteController::class, 'faq'])->name('faq');
+Route::get('/privacy', [SiteController::class, 'privacy'])->name('privacy');
+Route::get('/terms', [SiteController::class, 'terms'])->name('terms');
+Route::get('/lagos-landing-checklist', [SiteController::class, 'checklist'])->name('checklist');
 
-Route::get('/about', function () {
-    return Inertia::render('About');
-})->name('About-Us');
+// Enquiry and lead capture (rate limited per IP)
+Route::post('/enquiry', [EnquiryController::class, 'store'])
+    ->middleware('throttle:10,10')
+    ->name('enquiry.store');
 
-Route::get('/contact', function () {
-    return Inertia::render('Contact');
-})->name('Contact-Us');
-
-Route::get('/services', function () {
-    return Inertia::render('Services');
-})->name('Services');
-
-Route::get('/moving-abroad', function () {
-    return Inertia::render('MovingAbroad');
-})->name('moving-abroad');
-
-Route::get('/moving-to-nigeria', function () {
-    return Inertia::render('MovingToNigeria');
-})->name('moving-to-nigeria');
-
-Route::get('/moving-within-nigeria', function () {
-    return Inertia::render('MovingWithinNigeria');
-})->name('moving-within-nigeria');
-
-Route::get('/corporate', function () {
-    return Inertia::render('Corporate');
-})->name('corporate');
-
-// Public Blog Routes
-Route::get('/blog', [PostController::class, 'blogpost'])->name('blog');
+// Guides (the blog) and single posts
+Route::get('/guides', [GuidesController::class, 'index'])->name('blog');
+Route::get('/hashtag/{hashtag:name}', [GuidesController::class, 'index'])->name('viewhashtag');
 Route::get('/post/{post:slug}', [PublicController::class, 'viewpost'])->name('single.post');
-Route::get('/hashtag/{hashtag:name}', [Hashtagcontroller::class, 'viewhashtag'])->name('viewhashtag');
-Route::get('/search', [PublicController::class, 'search'])->name('blog.search');
 
-// Health Check
+/*
+|--------------------------------------------------------------------------
+| Permanent redirects from retired URLs
+|--------------------------------------------------------------------------
+*/
+Route::permanentRedirect('/services', '/packages');
+Route::permanentRedirect('/corporate', '/for-employers');
+Route::permanentRedirect('/moving-to-nigeria', '/moving-to-lagos');
+Route::get('/blog', fn () => redirect('/guides'.(request()->getQueryString() ? '?'.request()->getQueryString() : ''), 301));
+Route::get('/search', fn () => redirect('/guides?search='.urlencode((string) request('search', request('q', ''))), 301))->name('blog.search');
+foreach (['how-to-japa-from-nigeria', 'cost-to-relocate-to-canada', 'moving-back-to-nigeria-from-uk'] as $old) {
+    Route::permanentRedirect("/blog/{$old}", '/guides');
+}
+
+// Health check
 Route::get('/health-check', function () {
     return response()->json(['status' => 'ok', 'timestamp' => now()]);
 });

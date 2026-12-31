@@ -2,7 +2,6 @@
 
 namespace App\Http\Middleware;
 
-use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 use Tighten\Ziggy\Ziggy;
@@ -12,39 +11,54 @@ class HandleInertiaRequests extends Middleware
     /**
      * The root template that's loaded on the first page visit.
      *
-     * @see https://inertiajs.com/server-side-setup#root-template
-     *
      * @var string
      */
     protected $rootView = 'app';
 
-    /**
-     * Determines the current asset version.
-     *
-     * @see https://inertiajs.com/asset-versioning
-     */
     public function version(Request $request): ?string
     {
         return parent::version($request);
     }
 
     /**
-     * Define the props that are shared by default.
-     *
-     * @see https://inertiajs.com/shared-data
+     * Props shared with every page. `site` carries the business facts that
+     * header, footer, forms and calls to action read, so a phone number or
+     * link is changed once in config/setudown.php.
      *
      * @return array<string, mixed>
      */
     public function share(Request $request): array
     {
-        [$message, $author] = str(Inspiring::quotes()->random())->explode('-');
+        $site = config('setudown');
 
         return [
             ...parent::share($request),
             'name' => config('app.name'),
-            'quote' => ['message' => trim($message), 'author' => trim($author)],
             'auth' => [
                 'user' => $request->user(),
+            ],
+            'site' => [
+                'name' => $site['name'],
+                'legalName' => $site['legal_name'],
+                'rcNumber' => $site['rc_number'],
+                'phoneE164' => $site['phone_e164'],
+                'phoneDisplay' => $site['phone_display'],
+                'whatsappNumber' => $site['whatsapp_number'],
+                'whatsappMessage' => $site['whatsapp_message'],
+                'email' => $site['email'],
+                'calendlyUrl' => $site['calendly_url'],
+                'googleMapsUrl' => $site['google_maps_url'],
+                'googleReviewUrl' => $site['google_review_url'],
+                'hours' => $site['hours']['summary'],
+                'replyPromise' => $site['reply_promise'],
+                'founder' => $site['founder'],
+                'social' => $site['social'],
+                'reviews' => $site['reviews'],
+                'usdNote' => $site['pricing']['usd_note'],
+            ],
+            'flash' => [
+                'success' => fn () => $request->session()->get('success'),
+                'error' => fn () => $request->session()->get('error'),
             ],
             'ziggy' => fn (): array => [
                 ...(new Ziggy)->toArray(),

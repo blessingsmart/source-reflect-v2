@@ -6,16 +6,19 @@ use App\Models\Post;
 
 trait SluggableTrait
 {
-    public function create(string $slug)
+    /**
+     * Return the slug itself when it is free, otherwise the first free "-2", "-3", ... variant.
+     */
+    public function create(string $slug): string
     {
-       $originalSlug = $slug;
-       $count = 1;
+        $slug = $slug !== '' ? $slug : 'post';
+        $candidate = $slug;
+        $count = 2;
 
-       do {
-           $slug = $originalSlug . '-' . $count;
-           $count++;
-       } while (Post::where('slug', $slug)->exists());
+        while (Post::query()->where('slug', $candidate)->exists()) {
+            $candidate = $slug.'-'.$count++;
+        }
 
-       return $slug;
+        return $candidate;
     }
 }

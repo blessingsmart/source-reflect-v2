@@ -13,6 +13,7 @@ use App\Models\Hashtag;
 use App\Services\FollowService;
 use App\Services\PostViewsService;
 use App\Services\ViewPostService;
+use App\Support\Seo;
 
 use Inertia\Inertia;
 
@@ -83,15 +84,30 @@ public function togglefollow(User $user,FollowService $service){
     $isSaved = in_array($post->id, session('saved-to', []));
     $isFollowingAuthor = (auth()->check() && $post->user) ? auth()->user()->isFollowing($post->user) : false;
 
-    // Load related articles
+    // Related guides (published only)
     $morearticles = Post::query()
-      ->with(['user:id,name,username,avatar', 'hashtags:id,name'])
-      ->withCount(['likes', 'comments as totalcomments_count'])
+      ->with(['hashtags:id,name'])
       ->where('status', 'published')
       ->where('id', '!=', $post->id)
       ->latest()
       ->take(3)
-      ->get();
+      ->get()
+      ->map(fn (Post $p) => GuidesController::summarise($p))
+      ->all();
+
+    $description = GuidesController::excerpt($post->description, 155);
+    $image = GuidesController::imageUrl($post->image_path) ?? config('setudown.og_image');
+    $image = str_starts_with($image, 'http') ? $image : rtrim(config('app.url'), '/').$image;
+    $postArray = $post->toArray();
+    $seo = Seo::page($post->title, $description, '/post/'.$post->slug, [
+      'type' => 'article',
+      'image' => $image,
+      'published' => optional($post->created_at)->toIso8601String(),
+      'modified' => optional($post->updated_at)->toIso8601String(),
+      'breadcrumbs' => [['title' => 'Home', 'href' => '/'], ['title' => 'Guides', 'href' => '/guides'], ['title' => $post->title, 'href' => '/post/'.$post->slug]],
+      'schema' => [Seo::article($postArray, $description, $image)],
+      'robots' => $post->status === 'published' ? 'index, follow, max-image-preview:large' : 'noindex, nofollow',
+    ]);
 
     return Inertia::render('Post', [
        'post' => array_merge($post->toArray(), [
@@ -100,10 +116,14 @@ public function togglefollow(User $user,FollowService $service){
            'is_following_author' => $isFollowingAuthor,
            'likes_count' => $post->likes_count ?? $post->likes()->count(),
            'views_count' => $post->views ?? 0,
+           'image' => GuidesController::imageUrl($post->image_path),
+           'tags' => $post->hashtags->pluck('name')->values()->all(),
        ]),
        'comments' => $comments,
        'totalcomments' => Comment::where('post_id', $post->id)->count(),
        'morearticles' => $morearticles,
+       'readingTime' => GuidesController::readingTime($post->description),
+       'seo' => $seo,
     ]);
   }
 }
