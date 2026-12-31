@@ -7,7 +7,7 @@
 |
 | Every public page reads its contact details, hours, links and proof points
 | from here, so a fact is changed once and is identical on every page.
-| Values marked TODO must be confirmed by the founder before launch.
+| Values read from env can be overridden per environment without a code change.
 |
 */
 
@@ -42,12 +42,21 @@ return [
     ],
     'reply_promise' => 'Replies within 2 working hours, 8am to 6pm, Monday to Saturday.',
 
-    // Founder (named person on the site; photo TODO: replace with a hosted image)
+    // Founder (named person on the site; photos in public/images, supplied December 2026)
     'founder' => [
         'name' => env('SETUDOWN_FOUNDER_NAME', 'Samson Popoola'),
         'role' => 'Founder',
         'photo' => env('SETUDOWN_FOUNDER_PHOTO', '/images/founder.jpg'),
+        'portrait' => '/images/founder-portrait.jpg',
         'linkedin' => 'https://www.linkedin.com/in/popoolasamson/',
+        // Facts supplied by the founder, December 2026.
+        'credentials' => [
+            'Chartered Member, Chartered Institute of Project Managers of Nigeria',
+            'Operations, project and learning-experience roles at Zino Aviation, Lagos, since 2022',
+            'B.Sc. (Ed), University of Lagos; registered teacher',
+            'Master\'s degree in educational technology in progress',
+            'Founder of Sourcereflect (2018), free community training reaching more than 1,500 learners',
+        ],
     ],
 
     'social' => [
@@ -59,19 +68,30 @@ return [
     ],
 
     /*
-    | Google reviews. The aggregate was checked on Google on 26 December 2026
-    | (5.0 from 3 reviews). Quote a review only with the reviewer's name as
-    | shown on Google and the text as written. Leave `quote` empty until the
-    | real text is pasted in: empty quotes are not rendered.
+    | Google reviews, read from Google on 31 December 2026 (5.0 from 3 reviews).
+    | Names are as Google shows them; quotes are verbatim excerpts of the
+    | public review text. Empty quotes are not rendered.
     */
     'reviews' => [
         'rating' => env('SETUDOWN_GOOGLE_RATING', '5.0'),
         'count' => (int) env('SETUDOWN_GOOGLE_REVIEW_COUNT', 3),
-        'checked_on' => '26 December 2026',
+        'checked_on' => '31 December 2026',
         'items' => [
-            ['name' => '', 'quote' => '', 'service' => 'Household move'],
-            ['name' => '', 'quote' => '', 'service' => 'Transport of household items'],
-            ['name' => '', 'quote' => '', 'service' => 'Relocation and family event logistics'],
+            [
+                'name' => 'Edeoghogho Emovon',
+                'quote' => 'Every single item arrived safely and in perfect condition, nothing was missing or damaged. The driver and the entire team were professional, courteous, and extremely helpful throughout the process. Despite the rain, they handled everything with care and ensured my belongings were delivered safely and on time.',
+                'service' => 'Transport of household items',
+            ],
+            [
+                'name' => 'Armtol Professionals',
+                'quote' => 'I booked their service for a relocation movement and it was stressfree, they moved the items without supervision and they delivered in safe and complete condition.',
+                'service' => 'Household move',
+            ],
+            [
+                'name' => 'Bensah Kingingking',
+                'quote' => 'Their team handled everything with professionalism — from logistics coordination to event planning and venue sourcing. They provided timely information, managed every detail efficiently, and ensured that the entire process was smooth and stress-free. Thanks to SetuDown, my wedding in Lagos was a complete success!',
+                'service' => 'Relocation and wedding logistics',
+            ],
         ],
     ],
 
@@ -87,7 +107,7 @@ return [
     // Set WEB3FORMS_ACCESS_KEY in .env on the server; no default is kept in code.
     'web3forms_access_key' => env('WEB3FORMS_ACCESS_KEY'),
 
-    // Referral partner for visa and immigration questions (TODO: confirm name)
+    // Referral partner for visa and immigration questions; unset until Setudown names one
     'immigration_partner' => env('SETUDOWN_IMMIGRATION_PARTNER'),
 
     'og_image' => '/images/og-default.png',

@@ -54,7 +54,7 @@ export default function GoogleReviews({ compact = false }: { compact?: boolean }
                                 <blockquote className="text-brand-text mt-4 flex-1 text-[15px] leading-relaxed">“{r.quote}”</blockquote>
                                 <footer className="border-brand-line mt-5 border-t pt-4">
                                     <p className="text-brand-ink font-semibold">{r.name}</p>
-                                    {r.service && <p className="text-brand-muted text-xs">{r.service} · Google review</p>}
+                                    {r.service && <p className="text-brand-muted text-xs">{r.service} · Google review, excerpt</p>}
                                 </footer>
                             </li>
                         ))}

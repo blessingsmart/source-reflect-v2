@@ -257,6 +257,9 @@
     .prose-article h3 {
         @apply mt-8 mb-3 text-xl font-semibold md:text-2xl;
     }
+    .prose-article .lead {
+        @apply text-brand-ink text-lg leading-relaxed md:text-xl;
+    }
     .prose-article h4 {
         @apply mt-6 mb-2 text-lg font-semibold;
     }

@@ -20,7 +20,8 @@ export default function Privacy() {
                     <p>
                         Questions about this notice go to <a href={`mailto:${site.email}`}>{site.email}</a> or to {site.phoneDisplay} on WhatsApp.
                         Setudown is a small, founder-run business and has not appointed a separate data protection officer; the founder is responsible
-                        for how personal information is handled. [Registered office address to be confirmed.]
+                        for how personal information is handled. Setudown operates from Lagos and does not publish a separate office address;
+                        correspondence should go to the email address above.
                     </p>
                 </>
             ),
@@ -121,11 +122,12 @@ export default function Privacy() {
             body: (
                 <>
                     <p>
-                        Enquiries that do not become a booking are kept for [retention period to be confirmed, proposed: 12 months] so we can answer
-                        follow-up questions, then deleted. Client files, quotes, agreements and payment records are kept for [period to be confirmed,
-                        proposed: 6 years] after the service ends, because accounting and tax rules require it. WhatsApp conversations stay on the
-                        business phone until the client file is deleted. Google Analytics data is kept for the retention period set in our Analytics
-                        account [to be confirmed; Google offers 2 or 14 months].
+                        Enquiries that do not become a booking are kept for 12 months from our last contact with you, so we can answer follow-up
+                        questions, then deleted. Client files, quotes, agreements and payment records are kept for 6 years after the service ends,
+                        which is the period Nigerian tax and company record-keeping rules expect business records to be available. WhatsApp
+                        conversations stay on the business phone until the client file is deleted. Google Analytics event data is kept for 14 months,
+                        the longest retention Google offers, after which Google deletes it automatically. Checklist sign-ups are kept until you ask us
+                        to stop, and deleted within 30 days of that request.
                     </p>
                 </>
             ),

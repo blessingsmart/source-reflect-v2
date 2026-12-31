@@ -77,7 +77,12 @@ class Seo
             'founder' => [
                 '@type' => 'Person',
                 'name' => $site['founder']['name'],
+                'jobTitle' => 'Founder',
+                'image' => $base.$site['founder']['photo'],
+                'url' => $base.'/about',
                 'sameAs' => $site['founder']['linkedin'],
+                'alumniOf' => ['@type' => 'CollegeOrUniversity', 'name' => 'University of Lagos'],
+                'memberOf' => ['@type' => 'Organization', 'name' => 'Chartered Institute of Project Managers of Nigeria'],
             ],
             'openingHoursSpecification' => [[
                 '@type' => 'OpeningHoursSpecification',

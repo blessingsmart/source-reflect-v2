@@ -76,18 +76,26 @@ New Pest tests: `tests/Feature/PublicSiteTest.php` (every public page 200, SEO t
 
 ## 4. Information still needed from Setudown
 
-- The text and first names of the three Google reviews (config `setudown.reviews.items`); until then only the rating and count are shown.
-- A founder photograph at `public/images/founder.jpg` (initials avatar is used meanwhile) and the founder story for `/about`.
-- Confirmed facts for the privacy notice and terms: registered office address, retention periods, GA4 retention setting, and a lawyer's review of both pages.
+- A registered office address to publish in the privacy notice and terms, when there is one, and a lawyer's review of both pages (retention periods are set, see section 6).
 - The name of the immigration partner for `/moving-abroad` (`SETUDOWN_IMMIGRATION_PARTNER`), if one is agreed.
-- The Google Apps Script webhook URL for the Leads sheet, and whether email notifications should go to `inquiries@setudown.com` or another inbox.
+- Deploying the Leads webhook script (`docs/leads-webhook/README.md`) and setting the GA4 data retention to 14 months in the Analytics admin, so the privacy notice is accurate.
+- Whether email notifications should go to `inquiries@setudown.com` or another inbox.
 - Whether comments should be re-enabled on guides (the comment system still exists; the new article page does not show it).
 
 ## 5. Expected business impact
 
 Visitors can now understand what Setudown does and for whom in one sentence, see every fee before contacting anyone, reach the founder by WhatsApp, call booking or a qualifying form from every page, and find the company for the search phrases in the strategy through dedicated service pages and seven substantive guides. Every enquiry is stored and traceable, and nothing on the site promises what the business cannot deliver.
 
-## 6. Fixes made after the first CI run
+## 6. Founder, reviews, policies and Leads webhook (31 December 2026)
+
+- **Google reviews.** The three public reviews were read from Google on 31 December 2026 and quoted as excerpts in `config/setudown.php` with the reviewer names as Google shows them (Edeoghogho Emovon, Armtol Professionals, Bensah Kingingking). They render wherever the reviews block appears.
+- **Founder story and photo.** The About page carries the founder's story in his own words, lightly edited, a credentials list taken from his biography, and a new portrait (`public/images/founder-portrait.jpg`, with a square crop at `public/images/founder.jpg` for avatars). The Person schema now carries job title, image, alma mater and professional membership.
+- **Retention periods.** The privacy notice states: enquiries that do not become bookings, 12 months from last contact; client files, quotes, agreements and payment records, 6 years after the service ends (the period Nigerian tax and company record rules expect); Google Analytics, 14 months; checklist sign-ups, until withdrawn, deleted within 30 days. Reasonable defaults for a Nigerian small business, to be confirmed at legal review.
+- **Registered office.** No separate address is published; the notice says correspondence goes to the email address.
+- **Immigration partner.** Still unset; the site says only that it refers to a partner.
+- **Leads sheet webhook.** `docs/leads-webhook/Code.gs` is a Google Apps Script that appends each enquiry to a `Leads` tab, protected by a shared key; `docs/leads-webhook/README.md` is the ten-minute set-up. The resulting URL goes in `LEADS_WEBHOOK_URL`.
+
+## 7. Fixes made after the first CI run
 
 - **Slug generation.** `PostObserver` appended `-1` to every slug (which is why the live posts end in `-1`) and overwrote slugs set deliberately. It now keeps an explicit slug, and `SluggableTrait` returns the clean slug when free and `-2`, `-3` only on collision. Existing posts keep their current slugs.
 - **Hashtag query on SQLite.** The guides tag list used `HAVING` without `GROUP BY`, which SQLite rejects; it now uses `whereHas`.
